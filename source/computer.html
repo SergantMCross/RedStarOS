@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Computer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: radial-gradient(1200px 800px at 20% 20%, #0a1a0a, #020402 60%, #000);
+        color: #d7ffd7;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 18px 60px;
+      }
+      .card {
+        border: 1px solid rgba(0, 255, 0, 0.18);
+        background: rgba(0, 20, 0, 0.35);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6) inset, 0 18px 50px rgba(0, 0, 0, 0.55);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(0, 255, 0, 0.14);
+        background: linear-gradient(to bottom, rgba(0, 40, 0, 0.6), rgba(0, 16, 0, 0.35));
+      }
+      .title {
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        font-size: 12px;
+        color: #9bff9b;
+        text-transform: uppercase;
+      }
+      .btn {
+        appearance: none;
+        border: 1px solid rgba(0, 255, 0, 0.22);
+        background: rgba(0, 0, 0, 0.35);
+        color: #d7ffd7;
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .btn:hover {
+        border-color: rgba(0, 255, 0, 0.42);
+        background: rgba(0, 30, 0, 0.35);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        padding: 16px;
+      }
+      .tile {
+        border: 1px dashed rgba(0, 255, 0, 0.22);
+        border-radius: 12px;
+        padding: 14px 14px 12px;
+        background: rgba(0, 0, 0, 0.25);
+      }
+      .tile h3 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: #9bff9b;
+        text-transform: uppercase;
+      }
+      .tile p {
+        margin: 0;
+        color: rgba(215, 255, 215, 0.85);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      .hint {
+        margin-top: 12px;
+        color: rgba(215, 255, 215, 0.72);
+        font-size: 12px;
+        line-height: 1.6;
+      }
+      code {
+        background: rgba(0, 255, 0, 0.08);
+        border: 1px solid rgba(0, 255, 0, 0.16);
+        padding: 2px 6px;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="topbar">
+          <div class="title">My Computer</div>
+          <button class="btn" id="openApp">Open App</button>
+        </div>
+        <div class="grid">
+          <div class="tile">
+            <h3>Status</h3>
+            <p>Host online. Local interface active. No critical alerts.</p>
+          </div>
+          <div class="tile">
+            <h3>Volumes</h3>
+            <p><code>C:</code> SYSTEM (restricted)</p>
+          </div>
+          <div class="tile">
+            <h3>Network</h3>
+            <p>Route table stabilized. Unknown hop masked.</p>
+          </div>
+          <div class="tile">
+            <h3>Hint</h3>
+            <p>Use the in-app terminal and vault tools to explore.</p>
+          </div>
+        </div>
+      </div>
+      <div class="hint">
+        This is a static page served by Vite at <code>/computer.html</code>.
+        You can link to it from your React UI or open it in a new tab.
+      </div>
+    </div>
+    <script>
+      document.getElementById('openApp')?.addEventListener('click', () => {
+        window.location.href = '/';
+      });
+    </script>
+  </body>
+</html>

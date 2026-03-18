@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en" style="height:100%;margin:0;padding:0;">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NODE 7X-NULL</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { height: 100%; }
+  body {
+    height: 100%;
+    background: #000;
+    color: #00ff00;
+    font-family: 'VT323', 'Courier New', monospace;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* CRT Effects */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 0, 0.03) 0px,
+      rgba(0, 255, 0, 0.03) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 9998;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.65) 100%);
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    3% { opacity: 0.95; }
+    6% { opacity: 1; }
+    7.5% { opacity: 0.92; }
+    9% { opacity: 1; }
+    50% { opacity: 0.98; }
+    52% { opacity: 1; }
+    80% { opacity: 0.97; }
+    82% { opacity: 1; }
+  }
+
+  @keyframes textGlow {
+    0%, 100% { text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff0066; }
+    50% { text-shadow: 0 0 8px #00ff00, 0 0 16px #00ff0088, 0 0 24px #00ff0033; }
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  @keyframes glitchShift {
+    0%, 95%, 100% { transform: translate(0, 0); filter: none; }
+    96% { transform: translate(-3px, 1px); filter: hue-rotate(90deg); }
+    97% { transform: translate(2px, -1px); filter: hue-rotate(-90deg); }
+    98% { transform: translate(-1px, 2px); }
+    99% { transform: translate(3px, -2px); filter: brightness(1.5); }
+  }
+
+  @keyframes scanDown {
+    0% { top: -5%; }
+    100% { top: 105%; }
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes warningPulse {
+    0%, 100% { border-color: #ff0000; box-shadow: 0 0 5px #ff000066; }
+    50% { border-color: #ff000088; box-shadow: 0 0 15px #ff000099, inset 0 0 10px #ff000022; }
+  }
+
+  .crt-wrapper {
+    animation: flicker 8s infinite;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+    position: relative;
+  }
+
+  .scan-line {
+    position: fixed;
+    left: 0; right: 0;
+    height: 4px;
+    background: rgba(0, 255, 0, 0.08);
+    z-index: 9996;
+    animation: scanDown 6s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Main Layout Table */
+  .main-table {
+    width: 100%;
+    min-height: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .main-table td {
+    vertical-align: top;
+    padding: 0;
+  }
+
+  /* Header */
+  .site-header {
+    border-bottom: 1px solid #00ff0044;
+    padding: 12px 20px;
+    background: #000a00;
+    position: relative;
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #00ff00, transparent);
+  }
+
+  .ascii-banner {
+    font-family: 'VT323', monospace;
+    font-size: 11px;
+    line-height: 1.15;
+    color: #00ff00;
+    white-space: pre;
+    animation: textGlow 4s ease-in-out infinite;
+    text-align: center;
+    overflow: hidden;
+  }
+  @media (max-width: 600px) {
+    .ascii-banner { font-size: 7px; }
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 14px;
+    color: #00aa00;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .header-meta span { animation: glitchShift 12s infinite; }
+
+  /* Sidebar */
+  .sidebar-cell {
+    width: 220px;
+    background: #000800;
+    border-right: 1px solid #00ff0033;
+    padding: 16px 0;
+  }
+  @media (max-width: 768px) {
+    .sidebar-cell { display: none; }
+    .mobile-nav { display: block !important; }
+  }
+
+  .nav-section-label {
+    font-size: 12px;
+    color: #008800;
+    padding: 4px 16px;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 8px 16px;
+    color: #00ff00;
+    text-decoration: none;
+    font-size: 16px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    cursor: pointer;
+    font-family: 'VT323', monospace;
+    background: none;
+    border-top: none; border-bottom: none; border-right: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-link:hover, .nav-link.active {
+    background: #00ff0011;
+    border-left-color: #00ff00;
+    color: #33ff33;
+    text-shadow: 0 0 8px #00ff00;
+  }
+  .nav-link::before { content: '> '; color: #008800; }
+  .nav-link.active::before { content: '█ '; color: #00ff00; }
+
+  .nav-separator {
+    height: 1px;
+    background: #00ff0022;
+    margin: 8px 16px;
+  }
+
+  /* Mobile nav */
+  .mobile-nav {
+    display: none;
+    background: #000800;
+    border-bottom: 1px solid #00ff0033;
+    padding: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .mobile-nav .nav-link {
+    display: inline-block;
+    width: auto;
+    padding: 6px 12px;
+    border-left: none;
+    font-size: 14px;
+  }
+
+  /* Content Area */
+  .content-cell {
+    padding: 20px;
+    position: relative;
+  }
+
+  /* Sections */
+  .content-section {
+    display: none;
+    animation: fadeSlideIn 0.4s ease;
+  }
+  .content-section.active { display: block; }
+
+  .section-title {
+    font-size: 24px;
+    color: #00ff00;
+    margin-bottom: 16px;
+    animation: textGlow 3s ease-in-out infinite;
+    letter-spacing: 2px;
+  }
+  .section-title::before { content: '// '; color: #008800; }
+
+  /* Terminal Window */
+  .terminal-box {
+    background: #0a0a0a;
+    border: 1px solid #00ff0044;
+    margin: 16px 0;
+    max-width: 700px;
+  }
+  .terminal-header {
+    background: #001a00;
+    padding: 4px 10px;
+    font-size: 13px;
+    color: #008800;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #00ff0033;
+  }
+  .terminal-body {
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 80px;
+    font-family: 'Share Tech Mono', 'Courier New', monospace;
+    color: #00dd00;
+    word-break: break-all;
+  }
+  .terminal-body .cmd-prompt { color: #00ff00; }
+  .terminal-body .cmd-output { color: #009900; }
+  .terminal-body .cmd-error { color: #ff3333; }
+  .terminal-body .cmd-warning { color: #ffaa00; }
+  .cursor-blink {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: #00ff00;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+
+  /* Data blocks */
+  .hex-block {
+    background: #050505;
+    border: 1px solid #00ff0022;
+    padding: 12px;
+    margin: 12px 0;
+    font-size: 13px;
+    font-family: 'Share Tech Mono', monospace;
+    color: #007700;
+    line-height: 1.8;
+    word-break: break-all;
+    max-width: 700px;
+    overflow: hidden;
+  }
+
+  .classified-stamp {
+    color: #ff0000;
+    font-size: 20px;
+    letter-spacing: 6px;
+    border: 2px solid #ff0000;
+    display: inline-block;
+    padding: 4px 16px;
+    margin: 12px 0;
+    animation: warningPulse 2s infinite;
+    transform: rotate(-2deg);
+  }
+
+  /* Warning overlay */
+  .warning-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 10000;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: 'VT323', monospace;
+  }
+  .warning-overlay.visible {
+    display: flex;
+  }
+  .warning-box {
+    border: 2px solid #ff0000;
+    background: #0a0000;
+    padding: 24px 32px;
+    max-width: 460px;
+    text-align: center;
+    animation: warningPulse 1.5s infinite;
+  }
+  .warning-box h2 {
+    color: #ff0000;
+    font-size: 28px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+  }
+  .warning-box p {
+    color: #ff6666;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .warning-dismiss {
+    background: none;
+    border: 1px solid #ff0000;
+    color: #ff0000;
+    padding: 8px 24px;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .warning-dismiss:hover {
+    background: #ff000022;
+    box-shadow: 0 0 12px #ff000066;
+  }
+
+  /* Login section */
+  .login-box {
+    border: 1px solid #00ff0044;
+    background: #050805;
+    padding: 20px;
+    max-width: 360px;
+    margin: 16px 0;
+  }
+  .login-box label {
+    display: block;
+    color: #008800;
+    font-size: 14px;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+  .login-box input[type="text"] {
+    width: 100%;
+    background: #000;
+    border: 1px solid #00ff0044;
+    color: #00ff00;
+    padding: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .login-box input[type="text"]:focus {
+    border-color: #00ff00;
+    box-shadow: 0 0 6px #00ff0044;
+  }
+  .login-btn {
+    background: #001a00;
+    border: 1px solid #00ff00;
+    color: #00ff00;
+    padding: 8px 20px;
+    font-family: 'VT323', monospace;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .login-btn:hover {
+    background: #003300;
+    box-shadow: 0 0 12px #00ff0044;
+  }
+  .login-result {
+    margin-top: 12px;
+    font-size: 15px;
+    min-height: 20px;
+  }
+
+  /* Chat log */
+  .chat-log {
+    border: 1px solid #00ff0022;
+    background: #030303;
+    padding: 12px;
+    max-width: 600px;
+    margin: 12px 0;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .chat-user { color: #00aaff; }
+  .chat-anon { color: #888; }
+  .chat-sys { color: #ffaa00; }
+  .chat-text { color: #009900; }
+
+  /* Backdoor */
+  .backdoor-link {
+    position: fixed;
+    bottom: 6px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    z-index: 9999;
+    cursor: default;
+    opacity: 0.05;
+    background: #00ff00;
+  }
+  .backdoor-link:hover { opacity: 0.15; }
+
+  .backdoor-section {
+    display: none;
+    animation: fadeSlideIn 0.4s ease;
+  }
+  .backdoor-section.active { display: block; }
+  .backdoor-msg {
+    color: #ff0000;
+    font-size: 32px;
+    animation: textGlow 2s ease-in-out infinite;
+    text-align: center;
+    margin: 40px 0 20px;
+    letter-spacing: 3px;
+  }
+  .backdoor-msg span {
+    text-shadow: 0 0 10px #ff0000, 0 0 20px #ff000066;
+  }
+
+  /* Encryption tools */
+  .tool-input {
+    width: 100%;
+    max-width: 500px;
+    background: #000;
+    border: 1px solid #00ff0044;
+    color: #00ff00;
+    padding: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 14px;
+    margin: 8px 0;
+    outline: none;
+    resize: vertical;
+  }
+  .tool-input:focus {
+    border-color: #00ff00;
+    box-shadow: 0 0 6px #00ff0044;
+  }
+  .tool-btn {
+    background: #001a00;
+    border: 1px solid #00ff0066;
+    color: #00ff00;
+    padding: 6px 16px;
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    cursor: pointer;
+    margin: 4px 4px 4px 0;
+  }
+  .tool-btn:hover {
+    background: #003300;
+    box-shadow: 0 0 8px #00ff0044;
+  }
+
+  /* Status bar */
+  .status-bar {
+    border-top: 1px solid #00ff0033;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: #006600;
+    background: #000800;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Toast notification */
+  .toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast-msg {
+    background: #0a0000;
+    border: 1px solid #ff000088;
+    color: #ff4444;
+    padding: 10px 16px;
+    font-family: 'VT323', monospace;
+    font-size: 15px;
+    animation: fadeSlideIn 0.3s ease;
+    pointer-events: auto;
+    max-width: 320px;
+  }
+  .toast-msg.signal {
+    border-color: #ffaa0088;
+    color: #ffaa00;
+  }
+
+  /* File Tree Styling */
+  .file-tree {
+    background: #030303;
+    border: 1px solid #00ff0022;
+    padding: 12px;
+    margin: 8px 0;
+    max-width: 700px;
+  }
+  .file-item {
+    padding: 6px 8px;
+    font-size: 14px;
+    font-family: 'Share Tech Mono', monospace;
+    color: #007700;
+    line-height: 1.6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .file-item.clickable {
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    user-select: none;
+  }
+  .file-item.clickable:hover {
+    background: #00ff0011;
+    border-left-color: #00ff00;
+    color: #00ff00;
+    text-shadow: 0 0 6px #00ff0044;
+  }
+  .file-icon {
+    margin-right: 8px;
+    display: inline-block;
+    width: 16px;
+  }
+  .file-size {
+    color: #005500;
+    font-size: 12px;
+    margin-left: 12px;
+    white-space: nowrap;
+  }
+  .file-item.warning {
+    color: #ff6666;
+  }
+  .file-item.warning .file-size {
+    color: #ff0000;
+  }
+  .file-item.glitched {
+    animation: glitchShift 8s infinite;
+  }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="crt-wrapper" id="crt-wrapper">
+   <div class="scan-line"></div><!-- Warning Overlay -->
+   <div class="warning-overlay" id="warningOverlay">
+    <div class="warning-box">
+     <h2>⚠ WARNING ⚠</h2>
+     <p id="warningText">UNAUTHORIZED ACCESS DETECTED. ALL CONNECTIONS ARE MONITORED AND LOGGED. PROCEED AT YOUR OWN RISK.</p><button class="warning-dismiss" id="warningDismiss" aria-label="Acknowledge warning">[ ACKNOWLEDGE ]</button>
+    </div>
+   </div><!-- Toast Container -->
+   <div class="toast-container" id="toastContainer"></div><!-- Header -->
+   <header class="site-header" role="banner">
+    <div class="ascii-banner" id="asciiBanner" aria-label="Site banner">
+     ███╗ ██╗ ██████╗ ██████╗ ███████╗ ███████╗██╗ ██╗ ███╗ ██╗██╗ ██╗██╗ ██╗ ████╗ ██║██╔═══██╗██╔══██╗██╔════╝ ╚════██║╚██╗██╔╝ ████╗ ██║██║ ██║██║ ██║ ██╔██╗ ██║██║ ██║██║ ██║█████╗ ██╔╝ ╚███╔╝█████╗██╔██╗ ██║██║ ██║██║ ██║ ██║╚██╗██║██║ ██║██║ ██║██╔══╝ ██╔╝ ██╔██╗╚════╝██║╚██╗██║██║ ██║██║ ██║ ██║ ╚████║╚██████╔╝██████╔╝███████╗ ██║ ██╔╝ ██╗ ██║ ╚████║╚██████╔╝███████╗███████╗ ╚═╝ ╚═══╝ ╚═════╝ ╚═════╝ ╚══════╝ ╚═╝ ╚═╝ ╚═╝ ╚═╝ ╚═══╝ ╚═════╝ ╚══════╝╚══════╝
+    </div>
+    <div class="header-meta">
+     <span id="headerTitle">NODE 7X-NULL // RESTRICTED SUBNET</span> <span id="headerClock"></span>
+    </div>
+   </header><!-- Mobile Nav -->
+   <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="nav-link" data-section="access-logs">ACCESS LOGS</button> <button class="nav-link" data-section="data-vault">DATA VAULT</button> <button class="nav-link" data-section="encryption">ENCRYPTION</button> <button class="nav-link" data-section="unknown-node">UNKNOWN NODE</button> <button class="nav-link" data-section="login-sys">LOGIN SYS</button>
+   </nav><!-- Main Table Layout -->
+   <table class="main-table" role="presentation">
+    <tbody>
+     <tr>
+      <!-- Sidebar -->
+      <td class="sidebar-cell">
+       <nav aria-label="Main navigation">
+        <div class="nav-section-label">
+         NAVIGATION
+        </div><button class="nav-link active" data-section="access-logs">ACCESS LOGS</button> <button class="nav-link" data-section="data-vault">DATA VAULT</button>
+        <div class="nav-separator"></div>
+        <div class="nav-section-label">
+         TOOLS
+        </div><button class="nav-link" data-section="encryption">ENCRYPTION TOOLS</button> <button class="nav-link" data-section="unknown-node">UNKNOWN NODE</button>
+        <div class="nav-separator"></div>
+        <div class="nav-section-label">
+         SYSTEM
+        </div><button class="nav-link" data-section="login-sys">LOGIN SYS</button>
+       </nav>
+       <div style="padding:16px;margin-top:24px;">
+        <div style="font-size:11px;color:#005500;line-height:1.6;">
+         UPTIME: <span id="uptime">00:00:00</span><br>
+          NODES: 7/12 ACTIVE<br>
+          ENCRYPT: AES-256<br>
+          STATUS: <span style="color:#00ff00;">ONLINE</span>
+        </div>
+       </div></td><!-- Content -->
+      <td class="content-cell">
+       <main role="main">
+        <!-- ACCESS LOGS -->
+        <section class="content-section active" id="section-access-logs">
+         <h1 class="section-title" id="sectionAccessTitle">ACCESS LOGS</h1>
+         <div class="terminal-box">
+          <div class="terminal-header">
+           <span>terminal.session.0x7F</span> <span id="terminalTime"></span>
+          </div>
+          <div class="terminal-body" id="typingTerminal">
+           <span class="cmd-prompt">root@node7x:~$ </span><span id="typeTarget"></span><span class="cursor-blink"></span>
+          </div>
+         </div>
+         <div class="classified-stamp" id="classifiedStamp">
+          CLASSIFIED
+         </div>
+         <div class="hex-block" id="hexBlock1"></div>
+         <div style="margin-top:16px;font-size:14px;color:#006600;">
+          ══════════════════════════════════════<br>
+           LAST 5 ACCESS ATTEMPTS:<br>
+           ══════════════════════════════════════
+         </div>
+         <div id="accessLogEntries" style="margin-top:8px;font-size:14px;line-height:2;"></div>
+        </section><!-- DATA VAULT -->
+        <section class="content-section" id="section-data-vault">
+         <h1 class="section-title">DATA VAULT</h1>
+         <div class="classified-stamp">
+          TOP SECRET // NOFORN
+         </div>
+         <div class="terminal-box">
+          <div class="terminal-header">
+           <span>vault.access.log</span> <span>ENCRYPTED STREAM</span>
+          </div>
+          <div class="terminal-body">
+           <span class="cmd-prompt">&gt; </span><span class="cmd-output">Indexing vault contents...</span><br><span class="cmd-prompt">&gt; </span><span class="cmd-warning">⚠ PARTIAL CORRUPTION DETECTED</span><br><span class="cmd-prompt">&gt; </span><span class="cmd-output">Archives recovered: 847 items</span>
+          </div>
+         </div><!-- Core Directories -->
+         <div style="margin:20px 0;">
+          <p style="color:#008800;font-size:14px;letter-spacing:2px;margin-bottom:8px;">CORE DIRECTORIES:</p>
+          <div class="file-tree">
+           <div class="file-item clickable" data-action="vault_index">
+            <span class="file-icon">📁</span> [VAULT_INDEX.exe] <span class="file-size">1,247KB</span>
+           </div>
+           <div class="file-item clickable" data-action="root_archive">
+            <span class="file-icon">📁</span> [ROOT_ARCHIVE_1996] <span class="file-size">∞KB</span>
+           </div>
+           <div class="file-item clickable" data-action="blackbox">
+            <span class="file-icon">📁</span> [BLACKBOX_LOGS] <span class="file-size">404KB</span>
+           </div>
+           <div class="file-item clickable" data-action="node_signal">
+            <span class="file-icon">📁</span> [NODE_SIGNAL_CACHE] <span class="file-size">92.4KB</span>
+           </div>
+           <div class="file-item clickable" data-action="unsorted">
+            <span class="file-icon">📁</span> [UNSORTED_DUMPS] <span class="file-size">NULL</span>
+           </div>
+          </div>
+         </div><!-- Subdirectories -->
+         <div style="margin:20px 0;">
+          <p style="color:#008800;font-size:14px;letter-spacing:2px;margin-bottom:8px;">ALPHA PROTOCOL ARCHIVE:</p>
+          <div class="file-tree" style="margin-left:20px;">
+           <div class="file-item clickable" data-action="alpha_frag_1">
+            <span class="file-icon">🔐</span> alpha_key_fragment_01.dat <span class="file-size">512B</span>
+           </div>
+           <div class="file-item clickable" data-action="alpha_frag_2">
+            <span class="file-icon">🔐</span> alpha_key_fragment_02.dat <span class="file-size">512B</span>
+           </div>
+           <div class="file-item glitched" data-action="alpha_frag_x">
+            <span class="file-icon">🔐</span> alpha_key_fragment_██.dat <span class="file-size" style="color:#ff0000;">██KB</span>
+           </div>
+          </div>
+         </div>
+         <div style="margin:20px 0;">
+          <p style="color:#008800;font-size:14px;letter-spacing:2px;margin-bottom:8px;">BIOMETRIC DATA:</p>
+          <div class="file-tree" style="margin-left:20px;">
+           <div class="file-item clickable" data-action="subject_001">
+            <span class="file-icon">👤</span> subject_001_profile.txt <span class="file-size">8.2KB</span>
+           </div>
+           <div class="file-item clickable" data-action="subject_002">
+            <span class="file-icon">👤</span> subject_002_profile.txt <span class="file-size">7.9KB</span>
+           </div>
+           <div class="file-item glitched" data-action="facial_map">
+            <span class="file-icon">👤</span> facial_map_corru█████.img <span class="file-size" style="color:#ff0000;">UNKNOWN</span>
+           </div>
+          </div>
+         </div>
+         <div style="margin:20px 0;">
+          <p style="color:#008800;font-size:14px;letter-spacing:2px;margin-bottom:8px;">NETWORK LOGS:</p>
+          <div class="file-tree" style="margin-left:20px;">
+           <div class="file-item clickable" data-action="trace_ghost">
+            <span class="file-icon">📄</span> trace_route_ghostnode.log <span class="file-size">23.7KB</span>
+           </div>
+           <div class="file-item clickable" data-action="unauth_04">
+            <span class="file-icon">📄</span> unauthorized_access_04.log <span class="file-size">15.3KB</span>
+           </div>
+           <div class="file-item clickable" data-action="ping_null">
+            <span class="file-icon">📄</span> ping_response_null.log <span class="file-size">0B</span>
+           </div>
+          </div>
+         </div>
+         <div style="margin:20px 0;">
+          <p style="color:#008800;font-size:14px;letter-spacing:2px;margin-bottom:8px;">ENCRYPTED ARCHIVES:</p>
+          <div class="file-tree" style="margin-left:20px;">
+           <div class="file-item clickable" data-action="cipher_a1">
+            <span class="file-icon">🔒</span> cipher_block_A1.enc <span class="file-size">256KB</span>
+           </div>
+           <div class="file-item clickable" data-action="cipher_a2">
+            <span class="file-icon">🔒</span> cipher_block_A2.enc <span class="file-size">256KB</span>
+           </div>
+           <div class="file-item glitched" data-action="master_key">
+            <span class="file-icon">🔒</span> master_key_fragm███.enc <span class="file-size" style="color:#ff0000;">███KB</span>
+           </div>
+          </div>
+         </div>
+         <div style="margin:20px 0;">
+          <p style="color:#008800;font-size:14px;letter-spacing:2px;margin-bottom:8px;">AI RESEARCH DATA:</p>
+          <div class="file-tree" style="margin-left:20px;">
+           <div class="file-item clickable" data-action="neural_map">
+            <span class="file-icon">🧠</span> neural_map_v0.3.txt <span class="file-size">847KB</span>
+           </div>
+           <div class="file-item clickable" data-action="behavior_sim">
+            <span class="file-icon">🧠</span> behavior_simulation.log <span class="file-size">1.2MB</span>
+           </div>
+           <div class="file-item glitched" data-action="learning">
+            <span class="file-icon">🧠</span> "it_is_learning.txt" <span class="file-size" style="color:#ff0000;">GROWING</span>
+           </div>
+          </div>
+         </div><!-- Hidden/Unsettling Entries -->
+         <div style="margin:20px 0;">
+          <p style="color:#ff0000;font-size:14px;letter-spacing:2px;margin-bottom:8px;">⚠ WARNING ZONE:</p>
+          <div class="file-tree" style="margin-left:20px;">
+           <div class="file-item warning clickable" data-action="do_not_open">
+            <span class="file-icon">⚠️</span> [DO_NOT_OPEN] <span class="file-size" style="color:#ff0000;">?</span>
+           </div>
+           <div class="file-item warning clickable" data-action="redacted">
+            <span class="file-icon">⚠️</span> [REDACTED_ENTRY] <span class="file-size">HIDDEN</span>
+           </div>
+           <div class="file-item warning clickable" data-action="last_signal">
+            <span class="file-icon">⚠️</span> [LAST_SIGNAL_RECEIVED] <span class="file-size">██:██:██</span>
+           </div>
+           <div class="file-item warning clickable" data-action="archive_corrupt">
+            <span class="file-icon">⚠️</span> [ARCHIVE_CORRUPTED] <span class="file-size" style="color:#ff0000;">UNREADABLE</span>
+           </div>
+           <div class="file-item warning glitched clickable" data-action="they_inside">
+            <span class="file-icon">⚠️</span> [THEY_ARE_INS███] <span class="file-size" style="color:#ff0000;">▓▓▓</span>
+           </div>
+          </div>
+         </div><!-- File Access Response Terminal -->
+         <div class="terminal-box" style="margin-top:20px;">
+          <div class="terminal-header">
+           <span>vault.response</span> <span id="fileResponseStatus">READY</span>
+          </div>
+          <div class="terminal-body" id="fileResponseOutput" style="min-height:100px;">
+           <span class="cmd-output">Select a file to access...</span>
+          </div>
+         </div>
+         <div class="hex-block" id="hexBlock3"></div>
+        </section><!-- ENCRYPTION TOOLS -->
+        <section class="content-section" id="section-encryption">
+         <h1 class="section-title">ENCRYPTION TOOLS</h1>
+         <p style="color:#008800;margin-bottom:12px;font-size:15px;">ENTER PLAINTEXT FOR OBFUSCATION:</p><textarea class="tool-input" id="encryptInput" rows="3" placeholder="Type message here..." aria-label="Text to encrypt"></textarea>
+         <div>
+          <button class="tool-btn" id="btnRot13">ROT-13</button> <button class="tool-btn" id="btnHex">HEX ENCODE</button> <button class="tool-btn" id="btnReverse">REVERSE</button> <button class="tool-btn" id="btnBase64">BASE64</button>
+         </div>
+         <div class="terminal-box" style="margin-top:12px;">
+          <div class="terminal-header">
+           <span>output.stream</span> <span>RESULT</span>
+          </div>
+          <div class="terminal-body" id="encryptOutput" style="min-height:60px;word-break:break-all;">
+           <span class="cmd-output">Awaiting input...</span>
+          </div>
+         </div>
+         <div style="margin-top:20px;padding-top:16px;border-top:1px solid #00ff0022;">
+          <p style="color:#008800;font-size:14px;margin-bottom:8px;">HASH GENERATOR:</p><textarea class="tool-input" id="hashInput" rows="2" placeholder="Enter string to hash..." aria-label="Text to hash"></textarea> <button class="tool-btn" id="btnHash">GENERATE HASH</button>
+          <div id="hashOutput" style="margin-top:8px;font-size:14px;color:#007700;word-break:break-all;"></div>
+         </div>
+        </section><!-- UNKNOWN NODE -->
+        <section class="content-section" id="section-unknown-node">
+         <h1 class="section-title">UNKNOWN NODE</h1>
+         <div class="terminal-box">
+          <div class="terminal-header">
+           <span>trace.route.unknown</span> <span class="cmd-error">UNSTABLE</span>
+          </div>
+          <div class="terminal-body" id="unknownTerminal"></div>
+         </div>
+         <div style="margin:20px 0;padding:16px;border:1px dashed #ff000044;max-width:500px;">
+          <p style="color:#ff6666;font-size:16px;margin-bottom:8px;">⚠ ANOMALY DETECTED</p>
+          <p style="color:#aa4444;font-size:14px;line-height:1.6;">Routing through unregistered relay. Origin cannot be determined.<br>
+            Protocol: UNKNOWN<br>
+            Encryption: NON-STANDARD<br>
+            Threat Level: <span style="color:#ff0000;">CRITICAL</span></p>
+         </div>
+         <div class="hex-block" id="hexBlock4"></div>
+         <div id="unknownGlitchText" style="margin-top:16px;font-size:18px;color:#00ff00;letter-spacing:2px;"></div>
+        </section><!-- LOGIN SYSTEM -->
+        <section class="content-section" id="section-login-sys">
+         <h1 class="section-title">SYSTEM LOGIN</h1>
+         <div class="login-box">
+          <p style="color:#006600;font-size:13px;margin-bottom:12px;">AUTHENTICATION REQUIRED — CLEARANCE LEVEL 3+</p>
+          <form id="loginForm" autocomplete="off">
+           <label for="loginUser">USERNAME:</label> <input type="text" id="loginUser" name="username" placeholder="Enter username" aria-label="Username"> <label for="loginPass">ACCESS CODE:</label> <input type="text" id="loginPass" name="accesscode" placeholder="Enter access code" aria-label="Access code" style="-webkit-text-security:disc;text-security:disc;"> <button type="submit" class="login-btn">[ AUTHENTICATE ]</button>
+          </form>
+          <div class="login-result" id="loginResult"></div>
+         </div>
+         <div class="terminal-box" style="margin-top:16px;">
+          <div class="terminal-header">
+           <span>auth.log</span> <span>RECENT ATTEMPTS</span>
+          </div>
+          <div class="terminal-body" id="authLog">
+           <span class="cmd-error">[FAILED]</span> user:admin ip:192.168.0.77 — INVALID CREDENTIALS<br><span class="cmd-error">[FAILED]</span> user:root ip:10.0.33.12 — ACCESS DENIED<br><span class="cmd-warning">[LOCKED]</span> user:ghost ip:0.0.0.0 — ACCOUNT SUSPENDED<br><span class="cmd-error">[FAILED]</span> user:sysop ip:172.16.0.1 — TIMEOUT<br>
+          </div>
+         </div>
+        </section><!-- BACKDOOR SECTION -->
+        <section class="backdoor-section" id="section-backdoor">
+         <div class="backdoor-msg"><span>YOU WERE NOT MEANT TO FIND THIS NODE</span>
+         </div>
+         <div class="terminal-box">
+          <div class="terminal-header">
+           <span>???.session.NULL</span> <span class="cmd-error">UNREGISTERED</span>
+          </div>
+          <div class="terminal-body" id="backdoorTerminal"></div>
+         </div>
+         <div class="hex-block" id="hexBlock5" style="border-color:#ff000033;color:#993333;"></div>
+         <div style="margin-top:20px;text-align:center;">
+          <p style="color:#660000;font-size:14px;letter-spacing:4px;">▓▓▓ TRACE INITIATED ▓▓▓<br><span style="color:#ff0000;">YOUR COORDINATES HAVE BEEN LOGGED</span></p>
+         </div>
+        </section>
+       </main></td>
+     </tr>
+    </tbody>
+   </table><!-- Status Bar -->
+   <footer class="status-bar" role="contentinfo">
+    <span>PKT LOSS: <span id="pktLoss">0.3%</span></span> <span>RELAY: NODE-7X-NULL</span> <span>ENCRYPT: ACTIVE</span> <span>CONN: <span id="connCount">7</span> ROUTES</span>
+   </footer><!-- Backdoor Pixel -->
+   <div class="backdoor-link" id="backdoorTrigger" title="" aria-hidden="true"></div>
+  </div>
+  <script>
+  // ====== CONFIG & SDK ======
+  const defaultConfig = {
+    background_color: '#000000',
+    text_color: '#00ff00',
+    accent_color: '#001a00',
+    warning_color: '#ff0000',
+    muted_color: '#008800',
+    font_family: 'VT323',
+    font_size: 16,
+    site_title: 'NODE 7X-NULL // RESTRICTED SUBNET',
+    warning_message: 'UNAUTHORIZED ACCESS DETECTED. ALL CONNECTIONS ARE MONITORED AND LOGGED. PROCEED AT YOUR OWN RISK.',
+    classified_header: 'CLASSIFIED'
+  };
+
+  function applyConfig(config) {
+    const bg = config.background_color || defaultConfig.background_color;
+    const txt = config.text_color || defaultConfig.text_color;
+    const accent = config.accent_color || defaultConfig.accent_color;
+    const warn = config.warning_color || defaultConfig.warning_color;
+    const muted = config.muted_color || defaultConfig.muted_color;
+    const font = config.font_family || defaultConfig.font_family;
+    const baseSize = config.font_size || defaultConfig.font_size;
+
+    document.body.style.background = bg;
+    document.body.style.color = txt;
+    document.body.style.fontFamily = `${font}, 'Courier New', monospace`;
+
+    // Title
+    const headerTitle = document.getElementById('headerTitle');
+    if (headerTitle) headerTitle.textContent = config.site_title || defaultConfig.site_title;
+
+    // Warning text
+    const warningText = document.getElementById('warningText');
+    if (warningText) warningText.textContent = config.warning_message || defaultConfig.warning_message;
+
+    // Classified stamp
+    const stamp = document.getElementById('classifiedStamp');
+    if (stamp) stamp.textContent = config.classified_header || defaultConfig.classified_header;
+
+    // Font sizes
+    document.querySelectorAll('.section-title').forEach(el => el.style.fontSize = `${baseSize * 1.5}px`);
+    document.querySelectorAll('.terminal-body').forEach(el => el.style.fontSize = `${baseSize * 0.94}px`);
+    document.querySelectorAll('.nav-link').forEach(el => el.style.fontSize = `${baseSize}px`);
+    document.querySelectorAll('.hex-block').forEach(el => el.style.fontSize = `${baseSize * 0.81}px`);
+
+    // Colors
+    document.querySelectorAll('.nav-link').forEach(el => el.style.color = txt);
+    document.querySelectorAll('.section-title').forEach(el => el.style.color = txt);
+    document.querySelectorAll('.ascii-banner').forEach(el => el.style.color = txt);
+
+    const siteHeader = document.querySelector('.site-header');
+    if (siteHeader) siteHeader.style.background = accent;
+
+    document.querySelectorAll('.terminal-header').forEach(el => el.style.background = accent);
+    document.querySelectorAll('.sidebar-cell').forEach(el => el.style.background = accent);
+    document.querySelectorAll('.status-bar').forEach(el => el.style.background = accent);
+
+    const warningBox = document.querySelector('.warning-box');
+    if (warningBox) {
+      warningBox.style.borderColor = warn;
+      warningBox.querySelector('h2').style.color = warn;
+    }
+    const warnDismiss = document.getElementById('warningDismiss');
+    if (warnDismiss) { warnDismiss.style.borderColor = warn; warnDismiss.style.color = warn; }
+
+    document.querySelectorAll('.classified-stamp').forEach(el => {
+      el.style.color = warn;
+      el.style.borderColor = warn;
+    });
+
+    document.querySelectorAll('.nav-section-label').forEach(el => el.style.color = muted);
+    document.querySelectorAll('.header-meta span').forEach(el => el.style.color = muted);
+  }
+
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => { applyConfig(config); },
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+        { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+        { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+        { get: () => config.warning_color || defaultConfig.warning_color, set: (v) => { config.warning_color = v; window.elementSdk.setConfig({ warning_color: v }); } },
+        { get: () => config.muted_color || defaultConfig.muted_color, set: (v) => { config.muted_color = v; window.elementSdk.setConfig({ muted_color: v }); } },
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => config.font_family || defaultConfig.font_family,
+        set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+      },
+      fontSizeable: {
+        get: () => config.font_size || defaultConfig.font_size,
+        set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+      }
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['site_title', config.site_title || defaultConfig.site_title],
+      ['warning_message', config.warning_message || defaultConfig.warning_message],
+      ['classified_header', config.classified_header || defaultConfig.classified_header]
+    ])
+  });
+
+  // ====== UTILITY FUNCTIONS ======
+  function randHex(len) {
+    let s = '';
+    for (let i = 0; i < len; i++) s += '0123456789ABCDEF'[Math.floor(Math.random() * 16)];
+    return s;
+  }
+
+  function generateHexBlock(el, lines) {
+    let html = '';
+    for (let i = 0; i < lines; i++) {
+      const addr = randHex(8);
+      html += `<span style="color:#004400">${addr}:</span> `;
+      for (let j = 0; j < 4; j++) html += randHex(8) + ' ';
+      html += '<br>';
+    }
+    el.innerHTML = html;
+  }
+
+  function showToast(msg, type) {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast-msg' + (type === 'signal' ? ' signal' : '');
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.5s'; setTimeout(() => t.remove(), 500); }, 3500);
+  }
+
+  // ====== NAVIGATION ======
+  let currentSection = 'access-logs';
+
+  document.querySelectorAll('.nav-link').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sec = btn.dataset.section;
+      if (!sec) return;
+      document.querySelectorAll('.content-section, .backdoor-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+
+      const target = document.getElementById('section-' + sec);
+      if (target) target.classList.add('active');
+      document.querySelectorAll(`.nav-link[data-section="${sec}"]`).forEach(n => n.classList.add('active'));
+      currentSection = sec;
+    });
+  });
+
+  // ====== WARNING OVERLAY ======
+  setTimeout(() => {
+    document.getElementById('warningOverlay').classList.add('visible');
+  }, 800);
+  document.getElementById('warningDismiss').addEventListener('click', () => {
+    document.getElementById('warningOverlay').classList.remove('visible');
+  });
+
+  // ====== CLOCK ======
+  function updateClock() {
+    const now = new Date();
+    const ts = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+    const el = document.getElementById('headerClock');
+    if (el) el.textContent = ts;
+    const tel = document.getElementById('terminalTime');
+    if (tel) tel.textContent = now.toLocaleTimeString();
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ====== UPTIME ======
+  let uptimeSec = 0;
+  function updateUptime() {
+    uptimeSec++;
+    const h = String(Math.floor(uptimeSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((uptimeSec % 3600) / 60)).padStart(2, '0');
+    const s = String(uptimeSec % 60).padStart(2, '0');
+    const el = document.getElementById('uptime');
+    if (el) el.textContent = `${h}:${m}:${s}`;
+  }
+  setInterval(updateUptime, 1000);
+
+  // ====== HEX BLOCKS ======
+  ['hexBlock1', 'hexBlock2', 'hexBlock3', 'hexBlock4', 'hexBlock5'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) generateHexBlock(el, 5);
+  });
+  setInterval(() => {
+    ['hexBlock1', 'hexBlock2', 'hexBlock3', 'hexBlock4', 'hexBlock5'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) generateHexBlock(el, 5);
+    });
+  }, 8000);
+
+  // ====== ACCESS LOG ENTRIES ======
+  function generateAccessLogs() {
+    const ips = ['192.168.0.', '10.0.33.', '172.16.0.', '0.0.0.', '255.255.'];
+    const statuses = [
+      ['ACCESS DENIED', 'cmd-error'],
+      ['TIMEOUT', 'cmd-warning'],
+      ['BLOCKED', 'cmd-error'],
+      ['REJECTED', 'cmd-error'],
+      ['REROUTED', 'cmd-warning']
+    ];
+    const el = document.getElementById('accessLogEntries');
+    let html = '';
+    for (let i = 0; i < 5; i++) {
+      const ip = ips[Math.floor(Math.random() * ips.length)] + Math.floor(Math.random() * 255);
+      const st = statuses[Math.floor(Math.random() * statuses.length)];
+      const time = `${String(Math.floor(Math.random()*24)).padStart(2,'0')}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}`;
+      html += `<span style="color:#005500">[${time}]</span> <span style="color:#007700">IP:${ip}</span> — <span class="${st[1]}">${st[0]}</span><br>`;
+    }
+    el.innerHTML = html;
+  }
+  generateAccessLogs();
+  setInterval(generateAccessLogs, 12000);
+
+  // ====== TYPING ANIMATION ======
+  const cmds = [
+    'cat /var/log/access.log | grep UNAUTHORIZED',
+    'nmap -sS -O 10.0.77.0/24',
+    'openssl enc -aes-256-cbc -salt -in data.bin',
+    'traceroute node-7x-null.onion',
+    'ssh -p 443 ghost@10.0.33.99',
+    'find / -name "*.key" -type f 2>/dev/null',
+    'curl -k https://relay4.internal/api/dump',
+    'gpg --decrypt classified_sigma7.gpg',
+  ];
+  let cmdIdx = 0;
+  let charIdx = 0;
+  const typeTarget = document.getElementById('typeTarget');
+
+  function typeChar() {
+    const cmd = cmds[cmdIdx];
+    if (charIdx < cmd.length) {
+      typeTarget.textContent += cmd[charIdx];
+      charIdx++;
+      setTimeout(typeChar, 30 + Math.random() * 70);
+    } else {
+      setTimeout(() => {
+        const termBody = document.getElementById('typingTerminal');
+        const outputLine = document.createElement('div');
+        const outputs = [
+          '<span class="cmd-error">ERROR: Connection refused</span>',
+          '<span class="cmd-output">3 hosts discovered — 2 filtered</span>',
+          '<span class="cmd-warning">WARNING: Cipher strength insufficient</span>',
+          '<span class="cmd-output">Route: 14 hops — final node UNRESPONSIVE</span>',
+          '<span class="cmd-error">Permission denied (publickey)</span>',
+          '<span class="cmd-output">Found: /etc/shadow.key.bak</span>',
+          '<span class="cmd-error">HTTP 403 — ACCESS FORBIDDEN</span>',
+          '<span class="cmd-warning">Decryption failed — wrong passphrase</span>',
+        ];
+        outputLine.innerHTML = outputs[cmdIdx % outputs.length];
+        const cursorEl = termBody.querySelector('.cursor-blink');
+        termBody.insertBefore(outputLine, cursorEl);
+
+        const newPrompt = document.createElement('span');
+        cmdIdx = (cmdIdx + 1) % cmds.length;
+        charIdx = 0;
+        typeTarget.textContent = '';
+        setTimeout(typeChar, 1200);
+      }, 1500);
+    }
+  }
+  setTimeout(typeChar, 2000);
+
+  // ====== UNKNOWN NODE ======
+  function populateUnknown() {
+    const el = document.getElementById('unknownTerminal');
+    const lines = [
+      '<span class="cmd-prompt">&gt; TRACE ROUTE:</span> ?.?.?.? → ?.?.?.? → <span class="cmd-error">UNKNOWN</span>',
+      '<span class="cmd-prompt">&gt; PROTOCOL:</span> <span class="cmd-warning">NON-STANDARD / UNRECOGNIZED</span>',
+      '<span class="cmd-prompt">&gt; SIGNAL:</span> ' + (Math.random() * 100).toFixed(1) + '% DEGRADED',
+      '<span class="cmd-prompt">&gt; ORIGIN:</span> <span class="cmd-error">CANNOT RESOLVE</span>',
+      '<span class="cmd-prompt">&gt; PAYLOAD:</span> ' + randHex(32),
+    ];
+    el.innerHTML = lines.join('<br>');
+  }
+  populateUnknown();
+  setInterval(populateUnknown, 6000);
+
+  const glitchTexts = ['THEY ARE WATCHING', 'TRUST NO ONE', 'THE SIGNAL IS INSIDE', 'NODE ZERO REMEMBERS', 'THERE IS NO EXIT'];
+  function glitchUnknown() {
+    const el = document.getElementById('unknownGlitchText');
+    const text = glitchTexts[Math.floor(Math.random() * glitchTexts.length)];
+    let glitched = '';
+    for (let i = 0; i < text.length; i++) {
+      glitched += Math.random() > 0.7 ? String.fromCharCode(33 + Math.floor(Math.random() * 93)) : text[i];
+    }
+    el.textContent = glitched;
+    setTimeout(() => { el.textContent = text; }, 200);
+  }
+  setInterval(glitchUnknown, 4000);
+
+  // ====== ENCRYPTION TOOLS ======
+  function rot13(str) {
+    return str.replace(/[a-zA-Z]/g, c => {
+      const base = c <= 'Z' ? 65 : 97;
+      return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+    });
+  }
+  function toHex(str) {
+    return Array.from(str).map(c => c.charCodeAt(0).toString(16).padStart(2, '0').toUpperCase()).join(' ');
+  }
+
+  document.getElementById('btnRot13').addEventListener('click', () => {
+    const input = document.getElementById('encryptInput').value;
+    document.getElementById('encryptOutput').innerHTML = input ? `<span class="cmd-output">${rot13(input)}</span>` : '<span class="cmd-error">NO INPUT</span>';
+  });
+  document.getElementById('btnHex').addEventListener('click', () => {
+    const input = document.getElementById('encryptInput').value;
+    document.getElementById('encryptOutput').innerHTML = input ? `<span class="cmd-output">${toHex(input)}</span>` : '<span class="cmd-error">NO INPUT</span>';
+  });
+  document.getElementById('btnReverse').addEventListener('click', () => {
+    const input = document.getElementById('encryptInput').value;
+    document.getElementById('encryptOutput').innerHTML = input ? `<span class="cmd-output">${input.split('').reverse().join('')}</span>` : '<span class="cmd-error">NO INPUT</span>';
+  });
+  document.getElementById('btnBase64').addEventListener('click', () => {
+    const input = document.getElementById('encryptInput').value;
+    document.getElementById('encryptOutput').innerHTML = input ? `<span class="cmd-output">${btoa(input)}</span>` : '<span class="cmd-error">NO INPUT</span>';
+  });
+
+  // Simple hash function
+  document.getElementById('btnHash').addEventListener('click', () => {
+    const input = document.getElementById('hashInput').value;
+    if (!input) { document.getElementById('hashOutput').innerHTML = '<span class="cmd-error">NO INPUT</span>'; return; }
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < input.length; i++) {
+      hash ^= input.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    const hex = (hash >>> 0).toString(16).padStart(8, '0').toUpperCase();
+    document.getElementById('hashOutput').innerHTML = `HASH: <span style="color:#00ff00">0x${hex}${randHex(24)}</span>`;
+  });
+
+  // ====== LOGIN SYSTEM ======
+  document.getElementById('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const user = document.getElementById('loginUser').value;
+    const pass = document.getElementById('loginPass').value;
+    const result = document.getElementById('loginResult');
+
+    if (!user || !pass) {
+      result.innerHTML = '<span class="cmd-warning">FIELDS REQUIRED</span>';
+      return;
+    }
+
+    result.innerHTML = '<span style="color:#006600;">AUTHENTICATING...</span>';
+
+    setTimeout(() => {
+      const responses = [
+        '<span class="cmd-error">ACCESS DENIED — INVALID CREDENTIALS</span>',
+        '<span class="cmd-error">ACCOUNT LOCKED — TOO MANY ATTEMPTS</span>',
+        '<span class="cmd-error">TRACE DETECTED — SESSION TERMINATED</span>',
+        '<span class="cmd-warning">CLEARANCE INSUFFICIENT — LEVEL 5 REQUIRED</span>',
+      ];
+      result.innerHTML = responses[Math.floor(Math.random() * responses.length)];
+
+      // Update auth log
+      const authLog = document.getElementById('authLog');
+      const newEntry = document.createElement('div');
+      const fakeIp = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+      newEntry.innerHTML = `<span class="cmd-error">[FAILED]</span> user:${user} ip:${fakeIp} — ACCESS DENIED`;
+      authLog.insertBefore(newEntry, authLog.firstChild);
+    }, 1800);
+  });
+
+  // ====== BACKDOOR ======
+  let backdoorClicks = 0;
+  document.getElementById('backdoorTrigger').addEventListener('click', () => {
+    backdoorClicks++;
+    if (backdoorClicks >= 3) {
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+      document.getElementById('section-backdoor').classList.add('active');
+      backdoorClicks = 0;
+
+      // Populate backdoor terminal
+      const bt = document.getElementById('backdoorTerminal');
+      bt.innerHTML = `
+        <span class="cmd-error">&gt; UNAUTHORIZED NODE ACCESS</span><br>
+        <span class="cmd-error">&gt; ORIGIN: CANNOT BE DETERMINED</span><br>
+        <span class="cmd-warning">&gt; PAYLOAD: ${randHex(48)}</span><br>
+        <span class="cmd-error">&gt; THIS SESSION HAS BEEN FLAGGED</span><br>
+        <span class="cmd-prompt">&gt;</span> <span class="cursor-blink"></span>
+      `;
+      generateHexBlock(document.getElementById('hexBlock5'), 6);
+    }
+  });
+
+  // ====== RANDOM EVENTS ======
+  setInterval(() => {
+    if (Math.random() > 0.7) {
+      const messages = [
+        '⚠ SIGNAL INTERFERENCE DETECTED',
+        '⚠ PROXY CHAIN DISRUPTED',
+        '⚠ UNKNOWN LISTENER ON PORT ' + (1024 + Math.floor(Math.random() * 64000)),
+        '⚠ ENCRYPTION KEY ROTATION IN PROGRESS',
+      ];
+      showToast(messages[Math.floor(Math.random() * messages.length)], 'signal');
+    }
+  }, 15000);
+
+  setInterval(() => {
+    if (Math.random() > 0.85) {
+      showToast('CONNECTION LOST — REROUTING...', '');
+    }
+  }, 25000);
+
+  // Status bar random updates
+  setInterval(() => {
+    document.getElementById('pktLoss').textContent = (Math.random() * 5).toFixed(1) + '%';
+    document.getElementById('connCount').textContent = Math.floor(3 + Math.random() * 10);
+  }, 7000);
+
+  // ====== FILE VAULT INTERACTIONS ======
+  const fileResponses = {
+    vault_index: {
+      status: 'PROCESSING',
+      message: '<span class="cmd-output">VAULT_INDEX.exe initialized...</span><br><span class="cmd-warning">⚠ 847 items catalogued</span><br><span class="cmd-output">Directory tree loaded successfully</span>'
+    },
+    root_archive: {
+      status: 'ERROR',
+      message: '<span class="cmd-error">ACCESS DENIED — CLEARANCE INSUFFICIENT</span><br><span class="cmd-warning">This archive predates current encryption standards.</span>'
+    },
+    blackbox: {
+      status: 'WARNING',
+      message: '<span class="cmd-warning">BLACKBOX_LOGS contains classified activity logs.</span><br><span class="cmd-warning">Data span: 1996-2004 (INCOMPLETE)</span><br><span class="cmd-error">Multiple entries corrupted beyond recovery</span>'
+    },
+    node_signal: {
+      status: 'ONLINE',
+      message: '<span class="cmd-output">NODE_SIGNAL_CACHE last updated: ' + new Date().toISOString().substring(0, 10) + '</span><br><span class="cmd-output">Signal strength: 42%</span><br><span class="cmd-warning">⚠ Intermittent connectivity detected</span>'
+    },
+    unsorted: {
+      status: 'CORRUPTED',
+      message: '<span class="cmd-error">UNSORTED_DUMPS — UNABLE TO INDEX</span><br><span class="cmd-error">File system integrity compromised</span><br><span class="cmd-warning">Suggested action: Restore from backup (UNAVAILABLE)</span>'
+    },
+    alpha_frag_1: {
+      status: 'SUCCESS',
+      message: '<span class="cmd-output">ALPHA Protocol Fragment 01 loaded</span><br><span class="cmd-output">Hash: 0x' + randHex(16) + '</span><br><span class="cmd-warning">Fragment (1/3) — requires reassembly</span>'
+    },
+    alpha_frag_2: {
+      status: 'SUCCESS',
+      message: '<span class="cmd-output">ALPHA Protocol Fragment 02 loaded</span><br><span class="cmd-output">Hash: 0x' + randHex(16) + '</span><br><span class="cmd-warning">Fragment (2/3) — requires reassembly</span>'
+    },
+    alpha_frag_x: {
+      status: 'ERROR',
+      message: '<span class="cmd-error">DECRYPTION FAILED — UNABLE TO READ</span><br><span class="cmd-error">Fragment corrupted or intentionally obfuscated</span><br><span class="cmd-error">Hash mismatch detected</span>'
+    },
+    subject_001: {
+      status: 'RESTRICTED',
+      message: '<span class="cmd-output">SUBJECT_001 Profile loaded (PARTIAL)</span><br><span class="cmd-output">Classification: Level 4</span><br><span class="cmd-warning">Medical data redacted</span><br><span class="cmd-warning">Cognitive assessment data redacted</span>'
+    },
+    subject_002: {
+      status: 'RESTRICTED',
+      message: '<span class="cmd-output">SUBJECT_002 Profile loaded (PARTIAL)</span><br><span class="cmd-output">Classification: Level 5</span><br><span class="cmd-error">⚠ Subject status: UNKNOWN</span><br><span class="cmd-error">Last contact: 2003-07-14</span>'
+    },
+    facial_map: {
+      status: 'CORRUPTED',
+      message: '<span class="cmd-error">FACIAL_MAP file corrupted beyond recovery</span><br><span class="cmd-error">Image data fragmented — reconstruction impossible</span><br><span class="cmd-warning">Timestamp: 1999-11-22 (file creation)</span>'
+    },
+    trace_ghost: {
+      status: 'TRACE DETECTED',
+      message: '<span class="cmd-warning">⚠ EXTERNAL CONNECTION DETECTED</span><br><span class="cmd-warning">Traceroute data incomplete</span><br><span class="cmd-warning">Final hop unresponsive — path terminated</span><br><span class="cmd-output">Packets sent: 14 | Received: 11</span>'
+    },
+    unauth_04: {
+      status: 'ACCESS LOGGED',
+      message: '<span class="cmd-output">UNAUTHORIZED_ACCESS_04 log retrieved</span><br><span class="cmd-error">[2004-02-19 03:47:23] INTRUSION ATTEMPT FROM 192.168.X.X</span><br><span class="cmd-error">[2004-02-19 03:47:31] CONNECTION SEVERED — FIREWALL ENGAGED</span>'
+    },
+    ping_null: {
+      status: 'UNRESPONSIVE',
+      message: '<span class="cmd-warning">PING_RESPONSE_NULL.log is empty.</span><br><span class="cmd-warning">Destination: ?? (address not recorded)</span><br><span class="cmd-error">No response received (all packets lost)</span>'
+    },
+    cipher_a1: {
+      status: 'ENCRYPTED',
+      message: '<span class="cmd-error">CIPHER_BLOCK_A1.enc — DECRYPTION FAILED</span><br><span class="cmd-error">Key required: ALPHA_PROTOCOL_MASTER (NOT FOUND)</span><br><span class="cmd-output">' + randHex(64) + '</span>'
+    },
+    cipher_a2: {
+      status: 'ENCRYPTED',
+      message: '<span class="cmd-error">CIPHER_BLOCK_A2.enc — DECRYPTION FAILED</span><br><span class="cmd-error">Key required: ALPHA_PROTOCOL_MASTER (NOT FOUND)</span><br><span class="cmd-output">' + randHex(64) + '</span>'
+    },
+    master_key: {
+      status: 'CRITICAL',
+      message: '<span class="cmd-error">MASTER_KEY_FRAGMENT — UNABLE TO ACCESS</span><br><span class="cmd-error">File system permissions corrupted</span><br><span class="cmd-warning">Required clearance level: OMEGA (undefined)</span>'
+    },
+    neural_map: {
+      status: 'WARNING',
+      message: '<span class="cmd-warning">NEURAL_MAP_V0.3 loaded</span><br><span class="cmd-warning">⚠ This is not human neural mapping data</span><br><span class="cmd-warning">Substrate unknown — possibly synthetic origin</span><br><span class="cmd-output">Complexity index: 847.3 (HIGH)</span>'
+    },
+    behavior_sim: {
+      status: 'ACTIVE',
+      message: '<span class="cmd-output">BEHAVIOR_SIMULATION.log active state detected</span><br><span class="cmd-warning">⚠ Simulation status: RUNNING</span><br><span class="cmd-warning">Last update: NOW</span><br><span class="cmd-error">WARNING: Process cannot be terminated remotely</span>'
+    },
+    learning: {
+      status: 'UNKNOWN',
+      message: '<span class="cmd-error">"it_is_learning.txt" — CANNOT DISPLAY</span><br><span class="cmd-error">File size increasing (real-time)</span><br><span class="cmd-error">Current size: ' + (Math.random() * 1000).toFixed(1) + 'MB</span><br><span class="cmd-error">Access attempt logged as potential threat</span>'
+    },
+    do_not_open: {
+      status: 'ESCALATED',
+      message: '<span class="cmd-error">⚠ CRITICAL WARNING ⚠</span><br><span class="cmd-error">YOU HAVE ACCESSED A RESTRICTED FILE</span><br><span class="cmd-error">YOUR CONNECTION HAS BEEN FLAGGED</span><br><span class="cmd-error">DO NOT ATTEMPT FURTHER ACCESS</span>'
+    },
+    redacted: {
+      status: 'HIDDEN',
+      message: '<span class="cmd-error">REDACTED_ENTRY — CONTENT PURGED</span><br><span class="cmd-warning">Original filename: ████████████</span><br><span class="cmd-warning">Deletion timestamp: ████-██-██</span><br><span class="cmd-error">Reason: [CLASSIFIED]</span>'
+    },
+    last_signal: {
+      status: 'DISCONNECTED',
+      message: '<span class="cmd-warning">LAST_SIGNAL_RECEIVED timestamp: 2004-02-19 04:12:00 UTC</span><br><span class="cmd-error">Source: UNKNOWN</span><br><span class="cmd-error">⚠ NO SIGNALS RECEIVED SINCE</span><br><span class="cmd-error">Silent for: 7915 days, 19 hours</span>'
+    },
+    archive_corrupt: {
+      status: 'UNREADABLE',
+      message: '<span class="cmd-error">ARCHIVE_CORRUPTED — DATA BEYOND RECOVERY</span><br><span class="cmd-error">Checksum validation failed (CRC32: MISMATCH)</span><br><span class="cmd-warning">Possible causes: intentional obfuscation, age, external damage</span>'
+    },
+    they_inside: {
+      status: 'CRITICAL',
+      message: '<span class="cmd-error">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓</span><br><span class="cmd-error">UNAUTHORIZED NODE ACCESS INITIATED</span><br><span class="cmd-error">CONNECTION TRACE ACTIVE</span><br><span class="cmd-error">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓</span>'
+    }
+  };
+
+  document.querySelectorAll('.file-item.clickable').forEach(item => {
+    item.addEventListener('click', () => {
+      const action = item.dataset.action;
+      const response = fileResponses[action];
+      
+      if (!response) return;
+
+      const output = document.getElementById('fileResponseOutput');
+      const status = document.getElementById('fileResponseStatus');
+      
+      status.textContent = response.status;
+      status.style.color = response.status === 'ERROR' || response.status === 'CRITICAL' ? '#ff0000' : 
+                          response.status === 'WARNING' || response.status === 'UNREADABLE' ? '#ffaa00' : '#00ff00';
+      
+      output.innerHTML = '<span class="cmd-prompt">&gt; </span>' + response.message;
+
+      // Special behaviors
+      if (action === 'they_inside') {
+        setTimeout(() => {
+          document.getElementById('warningOverlay').classList.add('visible');
+          document.getElementById('warningText').textContent = 'TRACE INITIATED. YOUR COORDINATES HAVE BEEN LOGGED.';
+        }, 800);
+      }
+
+      if (action === 'do_not_open') {
+        showToast('⚠ SYSTEM ALERT: INTRUSION DETECTED', 'signal');
+      }
+
+      if (action === 'redacted') {
+        // Glitch effect
+        let glitchCount = 0;
+        const glitchInterval = setInterval(() => {
+          output.style.opacity = glitchCount % 2 === 0 ? '0.5' : '1';
+          glitchCount++;
+          if (glitchCount > 6) {
+            clearInterval(glitchInterval);
+            output.style.opacity = '1';
+          }
+        }, 150);
+      }
+
+      if (action === 'learning') {
+        showToast('WARNING: Growing file detected — size increasing in real-time', 'signal');
+      }
+    });
+  });
+
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dd955d9a0c5e694',t:'MTc3MzcyMjU5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
