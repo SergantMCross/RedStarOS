@@ -15,21 +15,54 @@ body {
   user-select: none;
 }
 
-/* DESKTOP */
+/* DESKTOP — Vista/7 Aero–style wallpaper */
 #desktop {
+  flex: 1;
+  min-height: clamp(320px, 65vh, 100%);
   width: 100%;
-  height: 100%;
   position: relative;
-  background: linear-gradient(135deg, #1a3a5c 0%, #0d2137 40%, #0a1628 100%);
   overflow: hidden;
+  background-color: #0a4a7a;
+  background-image:
+    radial-gradient(ellipse 130% 55% at 50% 108%, rgba(255, 255, 255, 0.55) 0%, rgba(180, 245, 255, 0.12) 35%, transparent 58%),
+    radial-gradient(ellipse 70% 45% at 78% 22%, rgba(0, 220, 255, 0.35) 0%, transparent 52%),
+    radial-gradient(ellipse 55% 40% at 12% 65%, rgba(190, 255, 100, 0.28) 0%, transparent 50%),
+    radial-gradient(ellipse 90% 60% at 40% 50%, rgba(255, 255, 255, 0.08) 0%, transparent 55%),
+    linear-gradient(168deg, #063a72 0%, #0c5aa0 18%, #1388c4 42%, #2db8c8 62%, #5ac85a 82%, #8fd956 100%);
 }
 
+/* Soft light streak + “swoosh” bands */
 #desktop::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 30% 20%, rgba(100, 180, 255, 0.06) 0%, transparent 60%);
+  background:
+    radial-gradient(ellipse 100% 35% at 50% 88%, rgba(255, 255, 255, 0.4) 0%, transparent 55%),
+    radial-gradient(ellipse 120% 50% at -10% 30%, rgba(40, 140, 255, 0.2) 0%, transparent 45%),
+    radial-gradient(ellipse 80% 40% at 95% 55%, rgba(120, 255, 200, 0.15) 0%, transparent 40%);
+}
+
+/* Floating glass pane */
+#desktop::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(78vw, 920px);
+  height: min(52vh, 440px);
+  transform: translate(-50%, -50%) rotate(-11deg);
+  pointer-events: none;
+  border-radius: 6px;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(200, 235, 255, 0.08) 100%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.02) 2px, rgba(255, 255, 255, 0.02) 3px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0, 80, 120, 0.04) 3px, rgba(0, 80, 120, 0.04) 4px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 0 80px rgba(120, 200, 255, 0.2),
+    inset 0 0 60px rgba(255, 255, 255, 0.06);
+  opacity: 0.92;
 }
 
 /* CRT overlay */
@@ -89,101 +122,195 @@ body {
   animation: glitch 8s infinite;
 }
 
-/* TASKBAR */
+/* TASKBAR — Aero glass */
 #taskbar {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 40px;
+  height: 48px;
   z-index: 1000;
-  background: linear-gradient(180deg, #245edb 0%, #1a4bc2 2%, #1842a8 40%, #194fb8 98%, #3a7bef 100%);
-  border-top: 1px solid #5a9aef;
   display: flex;
   align-items: center;
-  padding: 0 2px;
-  box-shadow: 0 -1px 6px rgba(0, 0, 0, 0.3);
+  padding: 0 6px 0 8px;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(32, 42, 62, 0.72) 0%, rgba(18, 24, 38, 0.78) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 #start-btn {
-  background: linear-gradient(180deg, #3c8f3c 0%, #2d7a2d 50%, #267326 100%);
-  border: 1px solid #1a5c1a;
-  border-radius: 0 8px 8px 0;
-  color: white;
-  font-weight: 600;
-  font-size: 13px;
-  padding: 4px 14px 4px 8px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0 4px;
+  margin: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
-  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.2);
+  justify-content: center;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  transition: background 0.15s ease;
 }
 
 #start-btn:hover {
-  background: linear-gradient(180deg, #4aad4a 0%, #389a38 50%, #2d8a2d 100%);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 #start-btn:active {
-  background: linear-gradient(180deg, #267326 0%, #1a5c1a 50%, #144d14 100%);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.start-orb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 10px rgba(80, 160, 255, 0.75)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.start-flag {
+  display: block;
+}
+
+.quick-launch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px 0 4px;
+  margin-right: 4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  height: 36px;
+}
+
+.ql-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  border-radius: 4px;
+  cursor: default;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ql-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 
 #taskbar-items {
   display: flex;
-  gap: 2px;
-  margin-left: 4px;
+  gap: 4px;
   flex: 1;
   overflow: hidden;
+  align-items: center;
+  min-width: 0;
 }
 
 .taskbar-item {
-  background: linear-gradient(180deg, #3a76d8 0%, #2a5cb8 100%);
-  border: 1px solid #1a4a9a;
-  border-radius: 3px;
-  color: white;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.92);
   font-size: 11px;
-  padding: 3px 10px;
+  padding: 5px 12px;
   cursor: pointer;
-  max-width: 160px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  height: 26px;
+  min-height: 30px;
   display: flex;
   align-items: center;
   gap: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.taskbar-item:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .taskbar-item.active {
-  background: linear-gradient(180deg, #4a8ae8 0%, #3a70d0 100%);
-  box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(100, 170, 255, 0.35) 0%, rgba(60, 120, 220, 0.25) 100%);
+  border-color: rgba(160, 210, 255, 0.35);
+  box-shadow:
+    inset 0 0 12px rgba(120, 190, 255, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 #system-tray {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  background: linear-gradient(180deg, #1a8ad8 0%, #1574b8 100%);
-  height: 100%;
-  border-left: 1px solid #0d5a9a;
+  gap: 6px;
+  padding: 4px 10px 4px 14px;
+  margin-left: auto;
+  height: calc(100% - 4px);
+  align-self: center;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11px;
-  color: white;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.tray-chevron {
+  font-size: 8px;
+  opacity: 0.65;
+  padding: 0 2px;
+}
+
+.tray-ico {
+  font-size: 13px;
+  opacity: 0.85;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+}
+
+.tray-clock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  padding-left: 6px;
+  margin-left: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 4.5rem;
+}
+
+#tray-time {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#tray-date {
+  font-size: 10px;
+  opacity: 0.88;
+  font-weight: 500;
 }
 
 /* START MENU */
 #start-menu {
   position: absolute;
-  bottom: 40px;
-  left: 0;
+  bottom: 48px;
+  left: 4px;
   width: 340px;
   z-index: 1001;
-  background: linear-gradient(180deg, #fff 0%, #d6dff7 100%);
-  border: 2px solid #1a4bc2;
-  border-radius: 8px 8px 0 0;
-  box-shadow: 3px 3px 12px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(220, 232, 248, 0.92) 100%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px 6px 0 0;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.12),
+    4px 12px 28px rgba(0, 0, 0, 0.35);
   display: none;
   overflow: hidden;
 }
@@ -193,15 +320,16 @@ body {
 }
 
 #start-menu-header {
-  background: linear-gradient(180deg, #1f5fd0 0%, #1a4bc2 100%);
-  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(55, 120, 210, 0.95) 0%, rgba(30, 90, 180, 0.98) 100%);
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   gap: 10px;
   color: white;
   font-size: 14px;
   font-weight: 600;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 #start-menu-header .avatar {
@@ -283,64 +411,90 @@ body {
   margin: 3px 8px;
 }
 
-/* DESKTOP ICONS */
+/* DESKTOP ICONS — two columns, shortcut arrows */
 #desktop-icons {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  grid-template-columns: 88px 88px;
+  column-gap: 10px;
+  row-gap: 6px;
   z-index: 10;
+  align-content: start;
 }
 
 .desktop-icon {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 76px;
-  padding: 6px 4px;
-  border-radius: 4px;
+  gap: 5px;
+  width: 88px;
+  padding: 8px 4px 6px;
+  border-radius: 3px;
   cursor: pointer;
   text-align: center;
+  border: 1px solid transparent;
 }
 
 .desktop-icon:hover {
-  background: rgba(100, 160, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
 }
 
 .desktop-icon.selected {
-  background: rgba(100, 160, 255, 0.4);
+  background: rgba(0, 90, 200, 0.35);
+  border-color: rgba(120, 180, 255, 0.5);
 }
 
 .desktop-icon .icon-img {
-  width: 40px;
-  height: 40px;
+  position: relative;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
-  filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.5));
+  font-size: 36px;
+  filter: drop-shadow(1px 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+.desktop-icon.is-shortcut .icon-img::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 11px 11px;
+  border-color: transparent transparent rgba(30, 90, 200, 0.95) transparent;
+  filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.35));
 }
 
 .desktop-icon .icon-label {
   font-size: 11px;
-  color: white;
-  text-shadow: 1px 1px 2px #000;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  color: #fff;
+  text-shadow:
+    0 0 4px rgba(0, 0, 0, 0.85),
+    1px 1px 2px rgba(0, 0, 0, 0.9);
   word-wrap: break-word;
   line-height: 1.2;
+  max-width: 100%;
 }
 
-/* WINDOWS */
+/* WINDOWS — Aero-ish chrome */
 .app-window {
   position: absolute;
   min-width: 300px;
   min-height: 200px;
-  background: #ece9d8;
-  border: 2px solid #0054e3;
-  border-radius: 8px 8px 0 0;
-  box-shadow: 2px 2px 12px rgba(0, 0, 0, 0.35);
+  background: rgba(252, 252, 252, 0.98);
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  border-radius: 6px 6px 0 0;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.4) inset,
+    4px 16px 32px rgba(0, 0, 0, 0.28);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -354,18 +508,20 @@ body {
   top: 0 !important;
   left: 0 !important;
   width: 100% !important;
-  height: calc(100% - 40px) !important;
+  height: calc(100% - 48px) !important;
   border-radius: 0;
 }
 
 .window-titlebar {
-  background: linear-gradient(180deg, #0a6af5 0%, #0854cc 40%, #074ab8 100%);
-  padding: 3px 4px;
+  background: linear-gradient(180deg, #6eb9ff 0%, #3a8ee6 18%, #2a7fd8 55%, #1f6bc9 100%);
+  padding: 4px 6px;
   display: flex;
   align-items: center;
   gap: 6px;
   cursor: grab;
   flex-shrink: 0;
+  border-bottom: 1px solid rgba(0, 40, 120, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .window-titlebar .title {
@@ -648,14 +804,24 @@ body.hacker-theme #desktop {
   background: linear-gradient(135deg, #0a0a0a 0%, #0d1a0d 40%, #050f05 100%);
 }
 
-body.hacker-theme #taskbar {
-  background: linear-gradient(180deg, #0a1a0a, #051005);
-  border-top: 1px solid #1a3a1a;
+body.hacker-theme #desktop::before,
+body.hacker-theme #desktop::after {
+  opacity: 0.15;
 }
 
-body.hacker-theme #start-btn {
-  background: linear-gradient(180deg, #1a3a1a, #0d1f0d);
-  border-color: #0a150a;
+body.hacker-theme #taskbar {
+  background: linear-gradient(180deg, rgba(10, 26, 10, 0.88), rgba(5, 16, 5, 0.92));
+  border-top: 1px solid #1a3a1a;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+body.hacker-theme #start-btn:hover {
+  background: rgba(0, 255, 100, 0.08);
+}
+
+body.hacker-theme .start-orb {
+  filter: drop-shadow(0 0 8px rgba(0, 255, 80, 0.5));
 }
 
 body.hacker-theme .app-window {
@@ -671,35 +837,53 @@ body.hacker-theme .desktop-icon .icon-label {
 }
 
 body.hacker-theme #system-tray {
-  background: linear-gradient(180deg, #0d1a0d, #050f05);
+  background: rgba(0, 20, 0, 0.5);
   border-color: #1a3a1a;
   color: #33ff33;
 }
 
 body.hacker-theme .taskbar-item {
-  background: linear-gradient(180deg, #1a3a1a, #0d1f0d);
+  background: rgba(10, 40, 10, 0.5);
   border-color: #0a150a;
   color: #33ff33;
 }
 
-/* Boot screen */
+body.hacker-theme .taskbar-item.active {
+  background: rgba(0, 80, 30, 0.55);
+  border-color: #1a5a2a;
+}
+
+body.hacker-theme .quick-launch {
+  border-right-color: rgba(51, 255, 51, 0.15);
+}
+
+body.hacker-theme .ql-btn:hover {
+  background: rgba(0, 255, 100, 0.1);
+}
+
+/* Boot screen — reads as intentional loader, not a broken black page */
 #boot-screen {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  background: #000;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(20, 80, 140, 0.45) 0%, transparent 55%),
+    linear-gradient(168deg, #050810 0%, #0a1628 45%, #000 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #33ff33;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 13px;
+  color: #5dff7a;
+  font-family: 'IBM Plex Mono', 'Cascadia Mono', 'Consolas', monospace;
+  font-size: 14px;
+  text-shadow: 0 0 20px rgba(80, 255, 120, 0.35);
 }
 
 #boot-text {
   text-align: center;
   line-height: 1.8;
+  max-width: 90vw;
+  padding: 24px;
 }
 
 @keyframes blink {

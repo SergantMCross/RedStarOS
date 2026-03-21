@@ -1,3 +1,7 @@
+html {
+  height: 100%;
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -52,10 +56,15 @@
 
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
 #root {
-  width: 1126px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
